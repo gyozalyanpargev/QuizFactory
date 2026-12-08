@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Фабрика опросников — Редактор и Игровая студия</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #19243e;
+      --border: #273654;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .page {
+      max-width: 1480px;
+      height: 100vh;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px;
+      flex-shrink: 0;
+    }
+    .topbar h1 { margin: 0; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill-green { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .pill-purple { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+    .pill-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .bento {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 320px 350px 1fr; gap: 10px;
+    }
+    @media (max-width: 1150px) {
+      body { height: auto; overflow: auto; }
+      .page { height: auto; }
+      .bento { grid-template-columns: 1fr 1fr; }
+      .main-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .bento { grid-template-columns: 1fr; }
+    }
+    .tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; min-height: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .tile-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(39, 54, 84, 0.8);
+      flex-shrink: 0;
+    }
+    .tile-header h2 { margin: 0; font-size: 0.92rem; }
+    .scroll-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 3px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: #1e2d4a; color: var(--text);
+      padding: 6px 10px; border-radius: 7px; font-size: 0.77rem; font-weight: 600; transition: 0.15s;
+    }
+    button:hover { filter: brightness(1.14); }
+    .btn-accent { background: #0284c7; border-color: #38bdf8; }
+    .btn-green { background: #15803d; border-color: #22c55e; }
+    .btn-amber { background: #b45309; border-color: #f59e0b; }
+    .btn-purple { background: #7e22ce; border-color: #a855f7; }
+    .btn-red { background: #991b1b; border-color: #ef4444; }
+    .btn-sm { padding: 3px 8px; font-size: 0.71rem; }
+    input, select, textarea {
+      width: 100%; background: #0b1120; border: 1px solid var(--border); color: var(--text);
+      padding: 5px 8px; border-radius: 7px; font-size: 0.78rem; font-family: inherit;
+    }
+    .topic-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+      margin-bottom: 7px; cursor: pointer;
+    }
+    .topic-card.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; margin-bottom: 8px;
+    }
+    .quiz-tab {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
+      cursor: pointer; font-size: 0.76rem;
+    }
+    .quiz-tab.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
+    .q-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px;
+    }
+    .q-img {
+      max-height: 135px; max-width: 100%; border-radius: 8px; border: 1px solid var(--border);
+      margin: 6px 0; display: block; object-fit: cover;
+    }
+    .err-box {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5; border-radius: 8px; padding: 7px 10px; font-size: 0.77rem; margin-bottom: 8px;
+    }
+    .adapt-bar {
+      background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.75rem; margin-bottom: 8px; flex-shrink: 0;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    #toast {
+      position: fixed; bottom: 14px; right: 14px; z-index: 99; display: none;
+      background: #0f172a; border: 1px solid var(--accent); color: #fff;
+      padding: 8px 13px; border-radius: 9px; font-size: 0.8rem; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+  <div class="page">
+    <div class="topbar">
+      <h1>🏭 Фабрика опросников <span id="adaptBadge" class="pill pill-purple">Адаптация: MEDIUM</span></h1>
+      <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+        <button class="btn-accent" onclick="discoverTopics()">🌐 Найти популярные темы</button>
+        <button id="btnModeEditor" class="btn-purple" onclick="setMode('editor')">🛠 Режим редактора</button>
+        <button id="btnModePlayer" onclick="setMode('player')">🎮 Режим игрока</button>
+      </div>
+    </div>
+
+    <div class="bento">
+      <!-- Колонка 1: Популярные темы из источников -->
+      <div class="tile">
+        <div class="tile-header">
+          <h2>🔥 Популярные темы</h2>
+          <span id="topicsCount" class="pill">0</span>
+        </div>
+        <div id="discoverErrors"></div>
+        <div id="topicsList" class="scroll-body">
+          <div style="color:var(--muted);font-size:0.8rem;">Загрузка тем...</div>
+        </div>
+      </div>
+
+      <!-- Колонка 2: Исходные материалы, медиа и генерация 5 опросников -->
+      <div class="tile">
+        <div class="tile-header">
+          <h2>📚 Источники и материалы</h2>
+          <span id="topicStageBadge" class="pill">—</span>
+        </div>
+        <div id="materialsPane" class="scroll-body">
+          <div style="color:var(--muted);font-size:0.8rem;">Выберите тему слева, чтобы посмотреть факты и медиа.</div>
+        </div>
+      </div>
+
+      <!-- Колонка 3: Рабочая зона Редактора / Игрока -->
+      <div class="tile main-col">
+        <div class="tile-header">
+          <h2 id="workspaceTitle">🛠 Студия опросников</h2>
+          <div id="quizStatusControls" style="display:flex; gap:5px; align-items:center;"></div>
+        </div>
+        <div id="adaptBar" class="adapt-bar"></div>
+        <div id="quizTabs" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; flex-shrink:0;"></div>
+        <div id="workspaceBody" class="scroll-body">
+          <div style="color:var(--muted);font-size:0.82rem;">Нажмите «Создать 5 опросников» по выбранной теме.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let appState = null;
+    let selectedTopicId = null;
+    let selectedQuizId = null;
+    let viewMode = 'editor'; // 'editor' | 'player'
+    let lastPlayResult = null;
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'var(--red)' : 'var(--accent)';
+      el.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Ошибка запроса');
+      return data;
+    }
+
+    async function loadState(autoDiscoverIfEmpty = true) {
+      const data = await api('/api/state');
+      if (autoDiscoverIfEmpty && (!data.topics || data.topics.length === 0)) {
+        await discoverTopics();
+        return;
+      }
+      appState = data;
+      if (!selectedTopicId && data.topics.length) {
+        selectedTopicId = data.topics[0].id;
+      }
+      renderAll();
+    }
+
+    async function discoverTopics() {
+      document.getElementById('topicsList').innerHTML = `<div style="color:var(--muted);font-size:0.8rem;">⏳ Запрашиваем актуальные темы из внешних источников...</div>`;
+      try {
+        const res = await api('/api/topics/discover', 'POST');
+        const errBox = document.getElementById('discoverErrors');
+        errBox.innerHTML = (res.errors && res.errors.length)
+          ? `<div class="err-box">⚠️ ${res.errors.join(' ')}</div>`
+          : '';
+        toast(`Загружено новых тем: ${res.added}`);
+        await loadState(false);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function setMode(mode) {
+      viewMode = mode;
+      lastPlayResult = null;
+      document.getElementById('btnModeEditor').className = mode === 'editor' ? 'btn-purple' : '';
+      document.getElementById('btnModePlayer').className = mode === 'player' ? 'btn-green' : '';
+      renderWorkspace();
+    }
+
+    function selectTopic(id) {
+      selectedTopicId = id;
+      selectedQuizId = null;
+      lastPlayResult = null;
+      renderAll();
+    }
+
+    function selectQuiz(id) {
+      selectedQuizId = id;
+      lastPlayResult = null;
+      renderWorkspace();
+    }
+
+    function renderAll() {
+      const topics = appState.topics || [];
+      const adapt = appState.adaptation;
+      document.getElementById('topicsCount').textContent = topics.length;
+      document.getElementById('adaptBadge').textContent = `Сложность: ${adapt.preferred_difficulty.toUpperCase()} • Игр: ${adapt.total_plays}`;
+      document.getElementById('adaptBar').innerHTML =
+        `🧠 <b>Адаптация системы:</b> ${adapt.last_reason} (Правок редактора: <b>${adapt.editor_edits_count}</b>)`;
+
+      document.getElementById('topicsList').innerHTML = topics.map(t => `
+        <div class="topic-card ${t.id === selectedTopicId ? 'active' : ''}" onclick="selectTopic(${t.id})">
+          <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;">
+            <span class="pill">🔥 ${t.popularity_score}/100</span>
+            <span class="pill pill-green">Опросников: ${t.quizzes.length}</span>
+          </div>
+          <div style="font-weight:700;font-size:0.84rem;margin-bottom:3px;">${t.title}</div>
+          <div style="font-size:0.72rem;color:var(--muted);">Источник: ${t.source_name}</div>
+        </div>
+      `).join('') || `<div style="color:var(--muted);font-size:0.8rem;">Тем пока нет. Нажмите «Найти популярные темы».</div>`;
+
+      const topic = topics.find(t => t.id === selectedTopicId);
+      renderMaterials(topic);
+      renderWorkspace();
+    }
+
+    function renderMaterials(topic) {
+      const pane = document.getElementById('materialsPane');
+      if (!topic) {
+        pane.innerHTML = `<div style="color:var(--muted);font-size:0.8rem;">Выберите тему слева.</div>`;
+        return;
+      }
+      const stageMap = {
+        fetched: ['Материалы загружены', 'pill'],
+        generating: ['Генерация...', 'pill pill-amber'],
+        generated: ['5 опросников созданы', 'pill pill-green'],
+        failed: ['Ошибка генерации', 'pill pill-red'],
+      };
+      const [stText, stCls] = stageMap[topic.stage_status] || ['Готово', 'pill'];
+      const badge = document.getElementById('topicStageBadge');
+      badge.textContent = stText;
+      badge.className = stCls;
+
+      const errHtml = topic.last_error
+        ? `<div class="err-box">❌ ${topic.last_error}<br/><button class="btn-sm btn-amber" style="margin-top:5px;" onclick="generateQuizzes(${topic.id}, false)">🔄 Повторить генерацию</button></div>`
+        : '';
+
+      const mediaHtml = (topic.media || []).map(m => `
+        <div class="box" style="padding:6px;">
+          <img src="${m.url}" class="q-img" onerror="this.style.display='none'" />
+          <div style="font-size:0.72rem;">${m.caption} • <a href="${m.source_url}" target="_blank">Источник медиа ↗</a></div>
+        </div>
+      `).join('');
+
+      const factsHtml = (topic.facts || []).map((f, i) => `
+        <div class="box" style="font-size:0.76rem;">
+          <b>Факт #${i + 1}:</b> ${f.text}
+          <div style="margin-top:3px;font-size:0.7rem;"><a href="${f.source_url}" target="_blank">🔗 ${f.source_title} ↗</a></div>
+        </div>
+      `).join('');
+
+      pane.innerHTML = `
+        ${errHtml}
+        <div class="box">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;">${topic.title}</div>
+          <div style="font-size:0.74rem;color:#7dd3fc;margin-bottom:5px;">📈 <b>Почему популярно:</b> ${topic.popularity_reason}</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">${topic.summary_text}</div>
+          <a href="${topic.source_url}" target="_blank" style="font-size:0.74rem;">🌐 Открыть первоисточник темы ↗</a>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="btn-green" style="flex:1;" onclick="generateQuizzes(${topic.id}, false)">⚡ Создать 5 опросников</button>
+            <button class="btn-red btn-sm" onclick="generateQuizzes(${topic.id}, true)" title="Проверить обработку сбоя">Тест сбоя</button>
+          </div>
+        </div>
+        ${mediaHtml}
+        <div style="font-size:0.76rem;font-weight:700;margin:6px 0;">Проверенные факты из материала:</div>
+        ${factsHtml}
+      `;
+    }
+
+    async function generateQuizzes(topicId, simulateFailure) {
+      document.getElementById('workspaceBody').innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">⏳ Выполняется этап генерации 5 опросников...</div>`;
+      try {
+        const res = await api('/api/quizzes/generate', 'POST', { topic_id: topicId, simulate_failure: simulateFailure });
+        toast(res.message);
+      } catch (e) {
+        toast(e.message, true);
+      }
+      await loadState(false);
+    }
+
+    function renderWorkspace() {
+      const topic = (appState.topics || []).find(t => t.id === selectedTopicId);
+      const tabs = document.getElementById('quizTabs');
+      const body = document.getElementById('workspaceBody');
+      const statusCtrl = document.getElementById('quizStatusControls');
+
+      if (!topic || !topic.quizzes.length) {
+        tabs.innerHTML = '';
+        statusCtrl.innerHTML = '';
+        body.innerHTML = `<div class="box" style="color:var(--muted);font-size:0.82rem;">Для этой темы ещё не созданы опросники. Нажмите <b>«⚡ Создать 5 опросников»</b> в центральной колонке.</div>`;
+        return;
+      }
+      if (!selectedQuizId || !topic.quizzes.some(q => q.id === selectedQuizId)) {
+        selectedQuizId = topic.quizzes[0].id;
+      }
+
+      const statusLabels = {
+        draft: ['Черновик', 'pill pill-amber'],
+        edited: ['Отредактирован', 'pill'],
+        ready: ['Готов к публикации', 'pill pill-green'],
+      };
+
+      tabs.innerHTML = topic.quizzes.map((qz, idx) => {
+        const [stName, stClass] = statusLabels[qz.readiness_status] || ['Черновик', 'pill'];
+        return `
+          <div class="quiz-tab ${qz.id === selectedQuizId ? 'active' : ''}" onclick="selectQuiz(${qz.id})">
+            <b>#${idx + 1}</b> ${qz.mechanic_label.split('(')[0].trim()} <span class="${stClass}" style="margin-left:4px;">${stName}</span>
+          </div>
+        `;
+      }).join('');
+
+      const qz = topic.quizzes.find(q => q.id === selectedQuizId);
+      document.getElementById('workspaceTitle').textContent =
+        viewMode === 'editor' ? `🛠 Редактор: ${qz.title}` : `🎮 Прохождение: ${qz.title}`;
+
+      statusCtrl.innerHTML = viewMode === 'editor' ? `
+        <span style="font-size:0.72rem;color:var(--muted);">Готовность:</span>
+        <button class="btn-sm ${qz.readiness_status === 'draft' ? 'btn-amber' : ''}" onclick="setQuizStatus(${qz.id}, 'draft')">Черновик</button>
+        <button class="btn-sm ${qz.readiness_status === 'edited' ? 'btn-accent' : ''}" onclick="setQuizStatus(${qz.id}, 'edited')">Правка</button>
+        <button class="btn-sm ${qz.readiness_status === 'ready' ? 'btn-green' : ''}" onclick="setQuizStatus(${qz.id}, 'ready')">✅ Готов</button>
+      ` : `<span class="pill pill-green">${qz.mechanic_label}</span>`;
+
+      if (viewMode === 'editor') {
+        body.innerHTML = `
+          <div class="box" style="font-size:0.75rem;color:#7dd3fc;">ℹ️ <b>Правило генерации:</b> ${qz.generation_rule}</div>
+          ${qz.questions.map((q, i) => `
+            <div class="q-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <b>Вопрос #${i + 1}</b>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  ${q.verified_by_editor ? '<span class="pill pill-green">✔ Проверено редактором</span>' : '<span class="pill pill-amber">Требует проверки</span>'}
+                  <select id="diff_${q.id}" style="width:95px;">
+                    <option value="easy" ${q.difficulty === 'easy' ? 'selected' : ''}>easy</option>
+                    <option value="medium" ${q.difficulty === 'medium' ? 'selected' : ''}>medium</option>
+                    <option value="hard" ${q.difficulty === 'hard' ? 'selected' : ''}>hard</option>
+                  </select>
+                </div>
+              </div>
+              <textarea id="prompt_${q.id}" rows="2" style="margin-bottom:5px;">${q.prompt}</textarea>
+              ${q.media_url ? `<img src="${q.media_url}" class="q-img" onerror="this.style.display='none'" />` : ''}
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;">
+                ${q.options.map((opt, oi) => `
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <input type="radio" name="corr_${q.id}" value="${oi}" style="width:auto;" ${oi === q.correct_index ? 'checked' : ''} />
+                    <input type="text" id="opt_${q.id}_${oi}" value="${opt.replace(/"/g, '&quot;')}" />
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--muted);">
+                <span>Источник факта: <a href="${q.fact_source_url}" target="_blank">${q.fact_source_title} ↗</a></span>
+                <button class="btn-accent btn-sm" onclick="saveQuestion(${q.id}, ${q.options.length}, ${JSON.stringify(q.media_url)})">💾 Сохранить правку</button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        if (lastPlayResult && lastPlayResult.quiz_id === qz.id) {
+          body.innerHTML = `
+            <div class="box" style="border-color:var(--green);">
+              <h3 style="margin:0 0 5px 0;">🏆 Результат: ${lastPlayResult.score} из ${lastPlayResult.max_score} баллов (${lastPlayResult.correct_count}/${lastPlayResult.total_questions})</h3>
+              <div style="font-size:0.76rem;color:#d8b4fe;margin-bottom:8px;">🧠 ${lastPlayResult.adaptation.last_reason}</div>
+              <button class="btn-accent btn-sm" onclick="lastPlayResult=null;renderWorkspace()">🔄 Пройти ещё раз</button>
+            </div>
+            ${lastPlayResult.details.map((d, idx) => `
+              <div class="q-card" style="border-color:${d.is_correct ? 'var(--green)' : 'var(--red)'};">
+                <div style="font-weight:700;font-size:0.82rem;">${d.is_correct ? '✅' : '❌'} Вопрос #${idx + 1}: ${d.prompt}</div>
+                <div style="font-size:0.75rem;margin-top:3px;">Ваш ответ: <b>${d.your_answer}</b> | Верный ответ: <b>${d.correct_answer}</b></div>
+                <div style="font-size:0.71rem;color:var(--muted);margin-top:3px;">Подтверждение: «${d.fact_excerpt}» — <a href="${d.fact_source_url}" target="_blank">${d.fact_source_title} ↗</a></div>
+              </div>
+            `).join('')}
+          `;
+          return;
+        }
+
+        body.innerHTML = `
+          <div class="box" style="font-size:0.76rem;color:#86efac;">🎯 ${qz.generation_rule}</div>
+          ${qz.questions.map((q, i) => `
+            <div class="q-card">
+              <div style="font-weight:700;font-size:0.84rem;margin-bottom:5px;">Вопрос ${i + 1} из ${qz.questions.length}: ${q.prompt}</div>
+              ${q.media_url ? `<img src="${q.media_url}" class="q-img" onerror="this.style.display='none'" />` : ''}
+              ${q.options.map((opt, oi) => `
+                <label style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;background:#0f172a;margin-bottom:4px;cursor:pointer;font-size:0.79rem;">
+                  <input type="radio" name="play_${q.id}" value="${oi}" style="width:auto;" />
+                  ${opt}
+                </label>
+              `).join('')}
+            </div>
+          `).join('')}
+          <button class="btn-green" style="width:100%;" onclick="submitPlay(${qz.id})">🏁 Завершить прохождение и узнать результат</button>
+        `;
+      }
+    }
+
+    async function saveQuestion(qid, optCount, mediaUrl) {
+      const prompt = document.getElementById(`prompt_${qid}`).value;
+      const difficulty = document.getElementById(`diff_${qid}`).value;
+      const options = [];
+      for (let i = 0; i < optCount; i++) {
+        options.push(document.getElementById(`opt_${qid}_${i}`).value);
+      }
+      const checked = document.querySelector(`input[name="corr_${qid}"]:checked`);
+      const correct_index = checked ? Number(checked.value) : 0;
+
+      try {
+        const res = await api(`/api/questions/${qid}`, 'PUT', {
+          prompt,
+          options,
+          correct_index,
+          difficulty,
+          media_url: mediaUrl,
+          verified_by_editor: true,
+        });
+        toast(res.message);
+        await loadState(false);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    async function setQuizStatus(quizId, readiness_status) {
+      await api(`/api/quizzes/${quizId}/status`, 'POST', { readiness_status });
+      toast(`Статус опросника обновлён: ${readiness_status}`);
+      await loadState(false);
+    }
+
+    async function submitPlay(quizId) {
+      const topic = appState.topics.find(t => t.id === selectedTopicId);
+      const qz = topic.quizzes.find(q => q.id === quizId);
+      const answers = [];
+      for (const q of qz.questions) {
+        const sel = document.querySelector(`input[name="play_${q.id}"]:checked`);
+        if (!sel) {
+          toast('Выберите ответ на каждый вопрос!', true);
+          return;
+        }
+        answers.push(Number(sel.value));
+      }
+      try {
+        lastPlayResult = await api('/api/play/submit', 'POST', { quiz_id: quizId, answers });
+        toast(`Опросник пройден: ${lastPlayResult.score}/${lastPlayResult.max_score} баллов!`);
+        await loadState(false);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    loadState(true);
+  </script>
+</body>
+</html>
+
