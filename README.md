@@ -35,5 +35,7 @@ pip install -r requirements.txt
 python -m pytest -v
 python -m uvicorn app.main:app --reload
 ```
+### Быстрый запуск из IDE (PyCharm / VS Code)
+Откройте файл `app/main.py` и нажмите кнопку запуска (**Run** / зелёный треугольник) — сервер запустится автоматически без дополнительных настроек рабочей директории.
 
 После запуска откройте в браузере: `http://127.0.0.1:8000`
